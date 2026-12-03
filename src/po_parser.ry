@@ -258,7 +258,7 @@ require "gettext/po"
     if comment.start_with?(POFormat::FLAG_MARK)
       content = comment[POFormat::FLAG_MARK.size..-1]
       flags = parse_flags_line(content)
-      @fuzzy = flags.include?("fuzzy")
+      @fuzzy = true if flags.include?("fuzzy")
     end
     if @data.instance_of?(PO)
       if comment == "#"

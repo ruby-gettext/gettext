@@ -271,6 +271,38 @@ PO
                    actual)
     end
 
+    def test_fuzzy_ignore_multiple_flag_lines
+      po_file = create_po_file(<<-PO)
+#, fuzzy
+#, c-format
+msgid "hello %s"
+msgstr "bonjour %s"
+
+#, c-format
+#, fuzzy
+msgid "world %s"
+msgstr "monde %s"
+
+msgid "non-fuzzy"
+msgstr "non-fuzzy string"
+PO
+      entries = suppress_warning do
+        parse_po_file(po_file)
+      end
+
+      actual = entries.collect do |entry|
+        [
+          entry.msgid,
+          entry.msgstr,
+          entry.flags,
+        ]
+      end
+      assert_equal([
+                     ["non-fuzzy", "non-fuzzy string", []],
+                   ],
+                   actual)
+    end
+
     private
     def parse_po_file(po_file, options={:ignore_fuzzy => true})
       ignore_fuzzy = options[:ignore_fuzzy]
