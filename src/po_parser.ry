@@ -47,7 +47,7 @@ class GetText::POParser
         else
           $stderr.print _("Warning: fuzzy message was used.\n")
         end
-        $stderr.print "  #{@po_file}: msgid '#{msgid}'\n"
+        report_fuzzy_msgid(msgid)
       end
     end
     if use_message_p
@@ -65,7 +65,7 @@ class GetText::POParser
       if val[1] != ""
         if report_warning?
           $stderr.print _("Warning: fuzzy message was ignored.\n")
-          $stderr.print "  #{@po_file}: msgid '#{val[1]}'\n"
+          report_fuzzy_msgid(val[1])
         end
         clear
       else
@@ -138,6 +138,7 @@ require "gettext/po"
   def initialize
     @ignore_fuzzy = true
     @report_warning = true
+    @po_file = nil
   end
 
   def ignore_fuzzy?
@@ -293,7 +294,11 @@ require "gettext/po"
       args << "r:#{encoding}"
     end
     @po_file = po_file
-    parse(File.open(*args) {|io| io.read }, data)
+    begin
+      parse(File.open(*args) {|io| io.read }, data)
+    ensure
+      @po_file = nil
+    end
   end
 
   private
@@ -343,6 +348,14 @@ require "gettext/po"
 
   def parse_flags_line(line)
     line.split(",").collect(&:strip)
+  end
+
+  def report_fuzzy_msgid(msgid)
+    if @po_file
+      $stderr.print "  #{@po_file}: msgid '#{msgid}'\n"
+    else
+      $stderr.print "  msgid '#{msgid}'\n"
+    end
   end
 
   def clear

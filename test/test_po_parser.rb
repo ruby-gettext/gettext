@@ -393,6 +393,35 @@ EOP
       @po_file.close
     end
 
+    def test_report_warning_no_path
+      parser = GetText::POParser.new
+      parser.ignore_fuzzy = true
+      parser.report_warning = true
+      _, warning = capture_output do
+        parser.parse(@po, MO.new)
+      end
+      assert_equal(<<-WARNING, warning)
+Warning: fuzzy message was ignored.
+  msgid 'Hello'
+      WARNING
+    end
+
+    def test_report_warning_no_path_after_parse_file
+      parser = GetText::POParser.new
+      parser.ignore_fuzzy = true
+      parser.report_warning = true
+      _, warning = capture_output do
+        parser.parse_file(@po_file.path, MO.new)
+        parser.parse(@po, MO.new)
+      end
+      assert_equal(<<-WARNING, warning)
+Warning: fuzzy message was ignored.
+  #{@po_file.path}: msgid 'Hello'
+Warning: fuzzy message was ignored.
+  msgid 'Hello'
+      WARNING
+    end
+
     private
     def parse
       parser = GetText::POParser.new

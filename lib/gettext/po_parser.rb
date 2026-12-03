@@ -36,6 +36,7 @@ module_eval(<<'...end po_parser.ry/module_eval...', 'po_parser.ry', 127)
   def initialize
     @ignore_fuzzy = true
     @report_warning = true
+    @po_file = nil
   end
 
   def ignore_fuzzy?
@@ -191,7 +192,11 @@ module_eval(<<'...end po_parser.ry/module_eval...', 'po_parser.ry', 127)
       args << "r:#{encoding}"
     end
     @po_file = po_file
-    parse(File.open(*args) {|io| io.read }, data)
+    begin
+      parse(File.open(*args) {|io| io.read }, data)
+    ensure
+      @po_file = nil
+    end
   end
 
   private
@@ -241,6 +246,14 @@ module_eval(<<'...end po_parser.ry/module_eval...', 'po_parser.ry', 127)
 
   def parse_flags_line(line)
     line.split(",").collect(&:strip)
+  end
+
+  def report_fuzzy_msgid(msgid)
+    if @po_file
+      $stderr.print "  #{@po_file}: msgid '#{msgid}'\n"
+    else
+      $stderr.print "  msgid '#{msgid}'\n"
+    end
   end
 
   def clear
@@ -405,7 +418,7 @@ module_eval(<<'.,.,', 'po_parser.ry', 38)
         else
           $stderr.print _("Warning: fuzzy message was used.\n")
         end
-        $stderr.print "  #{@po_file}: msgid '#{msgid}'\n"
+        report_fuzzy_msgid(msgid)
       end
     end
     if use_message_p
@@ -425,7 +438,7 @@ module_eval(<<'.,.,', 'po_parser.ry', 63)
       if val[1] != ""
         if report_warning?
           $stderr.print _("Warning: fuzzy message was ignored.\n")
-          $stderr.print "  #{@po_file}: msgid '#{val[1]}'\n"
+          report_fuzzy_msgid(val[1])
         end
         clear
       else
