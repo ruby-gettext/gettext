@@ -50,7 +50,6 @@ class GetText::POParser
         $stderr.print "  #{@po_file}: msgid '#{msgid}'\n"
       end
     end
-    @fuzzy = false
     if use_message_p
       on_message(msgid, msgstr)
     else
@@ -66,12 +65,12 @@ class GetText::POParser
       if val[1] != ""
         if report_warning?
           $stderr.print _("Warning: fuzzy message was ignored.\n")
-          $stderr.print "msgid = '#{val[1]}\n"
+          $stderr.print "  #{@po_file}: msgid '#{val[1]}'\n"
         end
+        clear
       else
         on_message("", unescape(val[3]))
       end
-      @fuzzy = false
     else
       @msgid_plural = unescape(val[3])
       on_message(unescape(val[1]), unescape(val[4]))
@@ -356,6 +355,7 @@ require "gettext/po"
     @comments = []
     @msgctxt = nil
     @msgid_plural = nil
+    @fuzzy = false
   end
 ---- footer
 

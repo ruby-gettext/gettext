@@ -303,6 +303,75 @@ PO
                    actual)
     end
 
+    def test_fuzzy_ignore_plural
+      po_file = create_po_file(<<-PO)
+#, fuzzy
+#: file.rb:10
+msgid "%d apple"
+msgid_plural "%d apples"
+msgstr[0] "%d pomme"
+msgstr[1] "%d pommes"
+
+#, c-format
+#: file.rb:11
+msgid "hello %s"
+msgstr "bonjour %s"
+PO
+      entries = suppress_warning do
+        parse_po_file(po_file)
+      end
+
+      actual = entries.collect do |entry|
+        [
+          entry.msgid,
+          entry.msgstr,
+          entry.flags,
+          entry.references,
+        ]
+      end
+      assert_equal([
+                     ["hello %s", "bonjour %s", ["c-format"], ["file.rb:11"]],
+                   ],
+                   actual)
+    end
+
+    def test_fuzzy_plural_next_entry_warning
+      po_file = create_po_file(<<-PO)
+#, fuzzy
+msgid "%d apple"
+msgid_plural "%d apples"
+msgstr[0] "%d pomme"
+msgstr[1] "%d pommes"
+
+#, c-format
+msgid "hello %s"
+msgstr "bonjour %s"
+PO
+      _, warning = capture_output do
+        parse_po_file(po_file, :ignore_fuzzy => false)
+      end
+
+      assert_equal("", warning)
+    end
+
+    def test_fuzzy_reuse_parser
+      parser = GetText::POParser.new
+      parser.report_warning = false
+      parser.parse(<<-PO, PO.new)
+msgid "hello"
+msgstr "bonjour"
+
+#, fuzzy
+PO
+      entries = parser.parse(<<-PO, PO.new)
+#, c-format
+msgid "hello %s"
+msgstr "bonjour %s"
+PO
+
+      assert_equal(["hello %s"], entries.collect(&:msgid))
+    end
+
     private
     def parse_po_file(po_file, options={:ignore_fuzzy => true})
       ignore_fuzzy = options[:ignore_fuzzy]

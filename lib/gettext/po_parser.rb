@@ -21,7 +21,7 @@ require "gettext/po"
 module GetText
   class POParser < Racc::Parser
 
-module_eval(<<'...end po_parser.ry/module_eval...', 'po_parser.ry', 128)
+module_eval(<<'...end po_parser.ry/module_eval...', 'po_parser.ry', 127)
   if GetText.respond_to?(:bindtextdomain)
     include GetText
     GetText.bindtextdomain("gettext")
@@ -253,6 +253,7 @@ module_eval(<<'...end po_parser.ry/module_eval...', 'po_parser.ry', 128)
     @comments = []
     @msgctxt = nil
     @msgid_plural = nil
+    @fuzzy = false
   end
 ...end po_parser.ry/module_eval...
 ##### State transition tables begin ###
@@ -407,7 +408,6 @@ module_eval(<<'.,.,', 'po_parser.ry', 38)
         $stderr.print "  #{@po_file}: msgid '#{msgid}'\n"
       end
     end
-    @fuzzy = false
     if use_message_p
       on_message(msgid, msgstr)
     else
@@ -419,18 +419,18 @@ module_eval(<<'.,.,', 'po_parser.ry', 38)
   end
 .,.,
 
-module_eval(<<'.,.,', 'po_parser.ry', 64)
+module_eval(<<'.,.,', 'po_parser.ry', 63)
   def _reduce_9(val, _values, result)
         if @fuzzy and ignore_fuzzy?
       if val[1] != ""
         if report_warning?
           $stderr.print _("Warning: fuzzy message was ignored.\n")
-          $stderr.print "msgid = '#{val[1]}\n"
+          $stderr.print "  #{@po_file}: msgid '#{val[1]}'\n"
         end
+        clear
       else
         on_message("", unescape(val[3]))
       end
-      @fuzzy = false
     else
       @msgid_plural = unescape(val[3])
       on_message(unescape(val[1]), unescape(val[4]))
@@ -441,7 +441,7 @@ module_eval(<<'.,.,', 'po_parser.ry', 64)
   end
 .,.,
 
-module_eval(<<'.,.,', 'po_parser.ry', 85)
+module_eval(<<'.,.,', 'po_parser.ry', 84)
   def _reduce_10(val, _values, result)
         if val[0].size > 0
       result = val[0] + "\000" + val[1]
@@ -455,7 +455,7 @@ module_eval(<<'.,.,', 'po_parser.ry', 85)
 
 # reduce 11 omitted
 
-module_eval(<<'.,.,', 'po_parser.ry', 97)
+module_eval(<<'.,.,', 'po_parser.ry', 96)
   def _reduce_12(val, _values, result)
         result = val[2]
 
@@ -463,7 +463,7 @@ module_eval(<<'.,.,', 'po_parser.ry', 97)
   end
 .,.,
 
-module_eval(<<'.,.,', 'po_parser.ry', 104)
+module_eval(<<'.,.,', 'po_parser.ry', 103)
   def _reduce_13(val, _values, result)
         on_comment(val[0])
 
@@ -471,7 +471,7 @@ module_eval(<<'.,.,', 'po_parser.ry', 104)
   end
 .,.,
 
-module_eval(<<'.,.,', 'po_parser.ry', 112)
+module_eval(<<'.,.,', 'po_parser.ry', 111)
   def _reduce_14(val, _values, result)
         result = val.delete_if{|item| item == ""}.join
 
@@ -479,7 +479,7 @@ module_eval(<<'.,.,', 'po_parser.ry', 112)
   end
 .,.,
 
-module_eval(<<'.,.,', 'po_parser.ry', 116)
+module_eval(<<'.,.,', 'po_parser.ry', 115)
   def _reduce_15(val, _values, result)
         result = val[0]
 
