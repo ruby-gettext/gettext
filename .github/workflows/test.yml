@@ -26,6 +26,10 @@ jobs:
         exclude:
           # macos-latest doesn't provide Ruby 2.5
           - { ruby-version: "2.5", runs-on: macos-latest }
+          # fiddle gem that is required by locale gem doesn't work
+          # with Ruby 2.5 on Windows:
+          #   NameError: uninitialized constant Fiddle::Types
+          - { ruby-version: "2.5", runs-on: windows-latest }
           - { ruby-version: truffleruby-head, runs-on: windows-latest }
     name: ${{ matrix.ruby-version}} on ${{ matrix.runs-on }}
     runs-on: ${{ matrix.runs-on }}
