@@ -56,6 +56,17 @@ message2
 embedded #{expression}
         MESSAGE
       end
+
+      def nested
+        [expression(<<-OUTER), _(<<-MESSAGE)]
+outer #{expression(<<-INNER)}
+inner
+        INNER
+outer
+        OUTER
+after nested
+        MESSAGE
+      end
     end
   end
 end

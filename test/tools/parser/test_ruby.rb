@@ -264,6 +264,10 @@ class TestRubyParser < Test::Unit::TestCase
                        :msgid      => "message2\n",
                        :references => ["#{path}:47"],
                      },
+                     {
+                       :msgid      => "after nested\n",
+                       :references => ["#{path}:61"],
+                     },
                    ],
                    path)
     end
