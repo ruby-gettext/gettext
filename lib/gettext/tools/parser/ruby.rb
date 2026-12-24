@@ -26,8 +26,13 @@ module GetText
 
       attr_accessor :use_comment
       attr_accessor :comment_tag
-      def initialize(*args)
-        super(*args)
+      attr_reader :lineno
+      attr_reader :state
+      def initialize(source, *args)
+        super(source, *args)
+        @source = source
+        @lineno = nil
+        @state = nil
         @start_block = false
         @in_block_arguments = false
         @ignore_next_comma = false
@@ -40,6 +45,19 @@ module GetText
         @reset_comment = false
         @string_mark_stack = []
         @string_stack = []
+      end
+
+      # Ripper::Filter#parse processes tokens in position order. If we
+      # use it, the content of a here document is processed after ")"
+      # of "_(<<-EOS)". So we process the content just after "<<-EOS".
+      def parse(po)
+        tokens = Ripper.lex(@source, filename)
+        move_here_document_contents(tokens).each do |position, event, token, state|
+          @lineno, _column = position
+          @state = state
+          po = on_default(event, token, po)
+        end
+        po
       end
 
       def process_on_op(token, po)
@@ -295,6 +313,33 @@ module GetText
       end
 
       private
+      def move_here_document_contents(tokens)
+        chunks = []
+        here_documents = []
+        level = 0
+        tokens.each do |token|
+          (line, _column), event, = token
+          if level.zero? and not here_documents.empty?
+            (begin_line, _begin_column), = here_documents.first.first
+            level = 1 if line > begin_line
+          end
+          if level.zero?
+            chunks << [token]
+            here_documents << chunks.last if event == :on_heredoc_beg
+          else
+            here_documents.first << token
+            case event
+            when :on_heredoc_beg
+              level += 1
+            when :on_heredoc_end
+              level -= 1
+              here_documents.shift if level.zero?
+            end
+          end
+        end
+        chunks.flatten(1)
+      end
+
       @@debug = ENV["GETTEXT_RUBY_PARSER_DEBUG"]
       def debug?
         @@debug

@@ -237,6 +237,37 @@ class TestRubyParser < Test::Unit::TestCase
                    path)
     end
 
+    def test_here_document
+      path = "here_document.rb"
+      assert_parse([
+                     {
+                       :msgid      => "first line\nsecond line\n",
+                       :references => ["#{path}:26"],
+                     },
+                     {
+                       :msgid      => "after content\n",
+                       :references => ["#{path}:33"],
+                     },
+                     {
+                       :msgid      => "Hello %{name}\n  indented\n",
+                       :references => ["#{path}:40"],
+                     },
+                     {
+                       :msgid      => "message1\n",
+                       :references => ["#{path}:47"],
+                     },
+                     {
+                       :msgid      => "string",
+                       :references => ["#{path}:47"],
+                     },
+                     {
+                       :msgid      => "message2\n",
+                       :references => ["#{path}:47"],
+                     },
+                   ],
+                   path)
+    end
+
     private
     def fixture_path(*components)
       super("_", *components)
@@ -274,6 +305,18 @@ class TestRubyParser < Test::Unit::TestCase
                      }
                    ],
                    "custom.rb")
+    end
+
+    def test_here_document
+      path = "here_document.rb"
+      assert_parse([
+                     {
+                       :msgid        => "context|message\n",
+                       :msgid_plural => "context|messages\n",
+                       :references   => ["#{path}:26"],
+                     },
+                   ],
+                   path)
     end
 
     private
